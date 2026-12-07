@@ -216,6 +216,15 @@ To dig into one screen by hand, run `flutter_perf devtools` and press `v`.
 
 Only the rewritten code is reformatted. Files with uncommitted changes are refused unless you pass `--force`. If the fix adds analyzer errors or breaks tests that passed before, every file is put back as it was. Nothing is committed for you.
 
+A finding that's fine as it is (a row of five filter chips, a fixed loading placeholder) can be marked with a comment on its line or the line above, and it stops counting:
+
+```dart
+// flutter_perf: ignore eager_list - five filter chips
+child: Row(children: chips.map(...).toList()),
+```
+
+`// flutter_perf: ignore` with no rule name hides every finding there.
+
 ## perf.yaml
 
 `flutter_perf init` writes it from what it finds (flavors in Gradle or Xcode schemes, `main_<flavor>.dart`, an image widget that already sets `cacheWidth`):
