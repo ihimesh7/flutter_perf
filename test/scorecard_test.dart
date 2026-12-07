@@ -105,4 +105,21 @@ void main() {
     expect(card.markdown, contains('Nothing over budget.'));
     expect(card.drops, isEmpty);
   });
+
+  test('a failed phone run is said at the top, not hidden in a full score', () {
+    final Scorecard card = Scorecard.build(
+      metrics: <String, num>{'eager_lists': 0},
+      budgets: <String, num>{'eager_lists': 0},
+      findings: <String>[],
+      benchmark: <Map<String, String>>[],
+      baseline: <String, Object?>{},
+      label: 'mac',
+      commit: 'abc',
+      branch: 'main',
+      warning: 'The phone runs failed',
+    );
+    final List<String> lines = card.markdown.split('\n');
+    expect(lines.indexWhere((String l) => l.contains('phone runs failed')), 4);
+    expect(card.json['warning'], 'The phone runs failed');
+  });
 }

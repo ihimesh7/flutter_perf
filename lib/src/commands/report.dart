@@ -92,6 +92,7 @@ Future<ReportResult> runReport(PerfConfig config, ReportOptions o) async {
   final List<ReportSection> sections = <ReportSection>[];
 
   Device? device;
+  String? warning;
   List<Map<String, String>> bench = <Map<String, String>>[];
   if (!o.quick) {
     if (o.device) {
@@ -145,6 +146,12 @@ Future<ReportResult> runReport(PerfConfig config, ReportOptions o) async {
         out: out,
       ).run(startupRuns: o.startupRuns, benchmark: o.benchmark, trace: o.trace);
       metrics.addAll(phone.metrics);
+      if (!phone.metrics.containsKey('startup_ms') &&
+          !phone.metrics.containsKey('scroll_p90_build_ms')) {
+        warning =
+            'The phone runs failed on ${device.name.trim()}, so this score covers only what was measured on this Mac. '
+            'See ${o.out}/logs (an iPhone build that can\'t be signed is the usual cause: check Xcode > Settings > Accounts).';
+      }
       bench = phone.benchmark;
       if (phone.screens.isNotEmpty) {
         sections.add(
@@ -199,6 +206,7 @@ Future<ReportResult> runReport(PerfConfig config, ReportOptions o) async {
     benchmark: bench,
     sections: sections,
     baseline: baseline,
+    warning: warning,
     label: o.label ?? '$host${device == null ? '' : ' + ${device.name}'}',
     commit:
         (await shell.output('git', <String>['rev-parse', '--short', 'HEAD'])) ??

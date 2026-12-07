@@ -151,6 +151,7 @@ class Scorecard {
     required String label,
     required String commit,
     required String branch,
+    String? warning,
   }) {
     final Map<String, Object?> baseMetrics = asMap(baseline['metrics']);
     final Map<String, int> scores = <String, int>{
@@ -207,6 +208,7 @@ class Scorecard {
       'generated': DateTime.now().toUtc().toIso8601String(),
       'commit': commit,
       'branch': branch,
+      if (warning != null) 'warning': warning,
       'metrics': metrics,
       'scores': scores,
       'overall': overall(scores, scores.keys),
@@ -274,6 +276,10 @@ class Scorecard {
         '${baseline.isEmpty ? '' : ' · baseline `${baseline['commit']}` (${baseline['label']})'}',
       )
       ..writeln()
+      ..write(switch (json['warning']) {
+        final String w => '> ⚠️ **$w**\n\n',
+        _ => '',
+      })
       ..writeln('| Aspect | Baseline | Now | Change | Score | Budget |')
       ..writeln('|---|---|---|---|---|---|');
     for (final Map<String, String> r in rows) {

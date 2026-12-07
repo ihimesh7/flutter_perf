@@ -6,6 +6,28 @@ import 'package:flutter_perf/src/fix/fixer.dart';
 import 'package:flutter_perf/src/fix/image_fix.dart';
 import 'package:flutter_perf/src/fix/list_fix.dart';
 
+/// [items] minus those a person marked as fine with `// flutter_perf: ignore` (or
+/// `// flutter_perf: ignore eager_list`) on the finding's line or the line above.
+List<PerfItem> withoutIgnored(List<PerfItem> items, String source) {
+  final List<String> lines = source.split('\n');
+  bool ignored(PerfItem i) {
+    for (final int n in <int>[i.line - 1, i.line - 2]) {
+      if (n < 0 || n >= lines.length) continue;
+      final RegExpMatch? m = RegExp(
+        r'//\s*flutter_perf:\s*ignore\b([ \t]+([a-z_]+))?',
+      ).firstMatch(lines[n]);
+      if (m != null && (m.group(2) == null || m.group(2) == i.rule))
+        return true;
+    }
+    return false;
+  }
+
+  return <PerfItem>[
+    for (final PerfItem i in items)
+      if (!ignored(i)) i,
+  ];
+}
+
 /// The code findings for every Dart file under lib/, keyed by path relative to the project.
 class CodeScan {
   CodeScan(this.items);
@@ -33,7 +55,8 @@ class CodeScan {
           .substring(config.root.length + 1)
           .replaceAll(r'\', '/');
       if (!config.inScope(rel) || rel == widgetFile) continue;
-      final List<PerfItem> found = fixer.plan(f.readAsStringSync());
+      final String source = f.readAsStringSync();
+      final List<PerfItem> found = withoutIgnored(fixer.plan(source), source);
       if (found.isNotEmpty) items[rel] = found;
     }
     return CodeScan(items);

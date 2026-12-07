@@ -33,7 +33,8 @@ String _page(
       '<div class="hero"><b class="score $tone">${now ?? '-'}</b><span>/100</span>'
       '<p><strong class="$tone">${_e(change)}</strong><br>${_e(report['label'])} · '
       '${_e(_date(report['generated']))}'
-      '${view['baseline'] == null ? '' : '<br>Baseline ${_e(view['baseline'])}'}</p></div></header>',
+      '${view['baseline'] == null ? '' : '<br>Baseline ${_e(view['baseline'])}'}</p></div>'
+      '${report['warning'] == null ? '' : '<p class="bad"><strong>${_e(report['warning'])}</strong></p>'}</header>',
     )
     ..write(
       '<section><h2>Scores</h2><div class="scroll"><table><thead><tr>'
