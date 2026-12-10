@@ -336,9 +336,11 @@ Future<int> runScreens(
       found: <String>{for (final ScreenChoice c in choices) c.name},
     ),
   );
+  // Count from the file as written, so screens kept from before are included.
+  final PerfConfig written = PerfConfig.load(config.root);
   stdout.writeln(
-    '\nflutter_perf: perf.yaml now scrolls ${chosen.where((ScreenChoice c) => c.scroll).length} screen(s) '
-    'and checks ${chosen.where((ScreenChoice c) => c.leaks).length} for leaks. '
+    '\nflutter_perf: perf.yaml now scrolls ${written.scrollScreens.length} screen(s) '
+    'and checks ${written.leaks.length} for leaks. '
     'The old one is in build/flutter_perf_screens/perf.yaml.before-screens.\n'
     'Next: flutter_perf report (phone on USB).',
   );
